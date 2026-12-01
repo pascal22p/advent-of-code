@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use itertools::Itertools;
+use std::collections::HashMap;
 
 fn frequency_distribution(numbers: impl Iterator<Item = i32>) -> HashMap<i32, usize> {
     let mut frequencies = HashMap::new();
@@ -14,21 +14,21 @@ fn frequency_distribution(numbers: impl Iterator<Item = i32>) -> HashMap<i32, us
 pub fn part1(input: &str) -> i32 {
     let numbers = input
         .lines()
-        .filter(|line| !line.is_empty())
+        .filter(|line| !line.trim().is_empty())
         .map(|line| line.parse::<i32>().unwrap());
 
-        frequency_distribution(numbers)
-            .into_iter()
-            .sorted_by(|a, b| b.1.cmp(&a.1))
-            .take(3)
-            .map(|(num, _)| num)
-            .product()
+    frequency_distribution(numbers)
+        .into_iter()
+        .sorted_by(|a, b| b.1.cmp(&a.1))
+        .take(3)
+        .map(|(num, _)| num)
+        .product()
 }
 
 pub fn part2(input: &str) -> i32 {
     let numbers = input
         .lines()
-        .filter(|line| !line.is_empty())
+        .filter(|line| !line.trim().is_empty())
         .map(|line| line.parse::<i32>().unwrap());
 
     frequency_distribution(numbers)
