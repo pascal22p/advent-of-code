@@ -1,15 +1,5 @@
+use crate::common::frequency_distribution;
 use itertools::Itertools;
-use std::collections::HashMap;
-
-fn frequency_distribution(numbers: impl Iterator<Item = i32>) -> HashMap<i32, usize> {
-    let mut frequencies = HashMap::new();
-
-    for number in numbers {
-        *frequencies.entry(number).or_insert(0) += 1;
-    }
-
-    frequencies
-}
 
 pub fn part1(input: &str) -> i32 {
     let numbers = input
