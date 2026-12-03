@@ -31,6 +31,4 @@ fn main() {
 
     let result32 = day03::part2(input3);
     println!("day 3, Part 2: {result32}");
-
-
 }

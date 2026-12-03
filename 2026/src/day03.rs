@@ -1,6 +1,9 @@
-use crate::common::{read_matrix};
+use crate::common::read_matrix;
 
-pub fn check_coordinates(matrix: &[Vec<i32>], mut coordinates: impl Iterator<Item = (usize, usize)>) -> bool {
+pub fn check_coordinates(
+    matrix: &[Vec<i32>],
+    mut coordinates: impl Iterator<Item = (usize, usize)>,
+) -> bool {
     coordinates.all(|(x, y)| matrix[x][y] == 1)
 }
 
@@ -11,9 +14,7 @@ pub fn walk(matrix: &[Vec<i32>], coordinates: &[(usize, usize)]) -> i32 {
 
     for i in 0..matrix.len() - max_x {
         for j in 0..matrix[0].len() - max_y {
-            let translated_coordinates = coordinates
-              .iter()
-              .map(|(x, y)| (x + i, y + j));
+            let translated_coordinates = coordinates.iter().map(|(x, y)| (x + i, y + j));
 
             if check_coordinates(matrix, translated_coordinates) {
                 matches += 1;
@@ -24,60 +25,42 @@ pub fn walk(matrix: &[Vec<i32>], coordinates: &[(usize, usize)]) -> i32 {
 }
 
 pub fn generate_squares(size: usize) -> impl Iterator<Item = Vec<(usize, usize)>> {
-    (1..size).map(|x| {
-            vec![
-                (0, 0),
-                (0, x),
-                (x, 0),
-                (x, x),
-            ]
-    })
+    (1..size).map(|x| vec![(0, 0), (0, x), (x, 0), (x, x)])
 }
 
 pub fn generate_vector(i: usize) -> impl Iterator<Item = (usize, usize)> {
-    (1..i).flat_map(move |x| {
-        (1..i)
-          .filter(move |&y| x + y < i)
-          .map(move |y| (x, y))
-    })
+    (1..i).flat_map(move |x| (1..i).filter(move |&y| x + y < i).map(move |y| (x, y)))
 }
 
 pub fn part1(input: &str) -> i32 {
     let matrix = read_matrix(input);
 
     generate_squares(matrix.len())
-      .map(|corners| walk(&matrix, &*corners))
-      .sum()
+        .map(|corners| walk(&matrix, &corners))
+        .sum()
 }
 
-pub fn square_coordinates(
-    dx: usize,
-    dy: usize,
-) -> Vec<(usize, usize)> {
-    vec![
-        (dy, 0),
-        (dx + dy, dy),
-        (dx, dy + dx),
-        (0, dx),
-    ]
+pub fn square_coordinates(dx: usize, dy: usize) -> Vec<(usize, usize)> {
+    vec![(dy, 0), (dx + dy, dy), (dx, dy + dx), (0, dx)]
 }
 
 pub fn part2(input: &str) -> i32 {
     let matrix = read_matrix(input);
 
-    part1(input) +
-
-    generate_vector(matrix.len()).map(|(dx, dy)| {
-              let corners = square_coordinates(dx, dy);
-              if corners.iter().all(|&(x, y)| {
-                  x < matrix.len() && y < matrix[0].len()
-              }) {
-                  walk(&matrix, &corners)
-              } else {
-                  0
-              }
-          })
-          .sum::<i32>()
+    part1(input)
+        + generate_vector(matrix.len())
+            .map(|(dx, dy)| {
+                let corners = square_coordinates(dx, dy);
+                if corners
+                    .iter()
+                    .all(|&(x, y)| x < matrix.len() && y < matrix[0].len())
+                {
+                    walk(&matrix, &corners)
+                } else {
+                    0
+                }
+            })
+            .sum::<i32>()
 }
 
 #[cfg(test)]
@@ -157,22 +140,23 @@ mod tests {
     #[test]
     fn test_part1_5() {
         let matrix = read_matrix(INPUT1);
-        let coordinates: Vec<(usize, usize)> =
-            vec![(0, 0), (0, 4), (4, 0), (4, 4)];
-        assert_eq!(walk(&matrix, &*coordinates), 1);
+        let coordinates: Vec<(usize, usize)> = vec![(0, 0), (0, 4), (4, 0), (4, 4)];
+        assert_eq!(walk(&matrix, &coordinates), 1);
     }
 
     #[test]
     fn test_part1_6() {
         let matrix = read_matrix(INPUT1);
-        let coordinate =
-          vec![(0, 0), (0, 4), (4, 0), (4, 4)].into_iter();
-        assert_eq!(check_coordinates(&matrix, coordinate), true);
+        let coordinate = vec![(0, 0), (0, 4), (4, 0), (4, 4)].into_iter();
+        assert!(check_coordinates(&matrix, coordinate));
     }
 
     #[test]
     fn test_part2_2() {
-        assert_eq!(generate_vector(5).collect::<Vec<_>>(), vec![(1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (3, 1)]);
+        assert_eq!(
+            generate_vector(5).collect::<Vec<_>>(),
+            vec![(1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (3, 1)]
+        );
     }
 
     #[test]
@@ -199,5 +183,4 @@ mod tests {
     fn test_part2_7() {
         assert_eq!(part2(INPUT2), 5);
     }
-
 }

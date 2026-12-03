@@ -36,12 +36,12 @@ mod tests {
     #[test]
     fn test_part1() {
         let input = include_str!("../test_inputs/day01.txt");
-        assert_eq!(part1(input), 186276);
+        assert_eq!(part1(input), 186_276);
     }
 
     #[test]
     fn test_part2() {
         let input = include_str!("../test_inputs/day01.txt");
-        assert_eq!(part2(input), 193050);
+        assert_eq!(part2(input), 193_050);
     }
 }

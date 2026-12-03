@@ -19,8 +19,9 @@ pub(crate) fn read_matrix(input: &str) -> Vec<Vec<i32>> {
         .lines()
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
-            line.trim().chars()
-                .map(|c| if c == '#' { 1 } else { 0 })
+            line.trim()
+                .chars()
+                .map(|c| i32::from(c == '#'))
                 .collect()
         })
         .collect()
@@ -30,7 +31,7 @@ pub(crate) fn read_matrix(input: &str) -> Vec<Vec<i32>> {
 pub(crate) fn print_matrix(matrix: &[Vec<i32>]) {
     for row in matrix {
         for &col in row {
-            print!("{} ", col);
+            print!("{col} ");
         }
         println!();
     }
