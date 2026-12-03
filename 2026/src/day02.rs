@@ -38,7 +38,10 @@ pub fn reorder_command(input: &str, command: &str) -> String {
 
     let mut reordered = String::new();
     for choice in choices {
-        let count = frequencies.get(&choice).copied().unwrap_or(0);
+        let count = frequencies
+            .get(&choice)
+            .copied()
+            .unwrap_or(0);
         reordered.push_str(&choice.to_string().repeat(count));
     }
 

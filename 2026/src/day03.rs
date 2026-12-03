@@ -9,12 +9,22 @@ pub fn check_coordinates(
 
 pub fn walk(matrix: &[Vec<i32>], coordinates: &[(usize, usize)]) -> i32 {
     let mut matches = 0;
-    let max_x = coordinates.iter().map(|(x, _)| x).max().unwrap();
-    let max_y = coordinates.iter().map(|(_, y)| y).max().unwrap();
+    let max_x = coordinates
+        .iter()
+        .map(|(x, _)| x)
+        .max()
+        .unwrap();
+    let max_y = coordinates
+        .iter()
+        .map(|(_, y)| y)
+        .max()
+        .unwrap();
 
     for i in 0..matrix.len() - max_x {
         for j in 0..matrix[0].len() - max_y {
-            let translated_coordinates = coordinates.iter().map(|(x, y)| (x + i, y + j));
+            let translated_coordinates = coordinates
+                .iter()
+                .map(|(x, y)| (x + i, y + j));
 
             if check_coordinates(matrix, translated_coordinates) {
                 matches += 1;
@@ -29,7 +39,11 @@ pub fn generate_squares(size: usize) -> impl Iterator<Item = Vec<(usize, usize)>
 }
 
 pub fn generate_vector(i: usize) -> impl Iterator<Item = (usize, usize)> {
-    (1..i).flat_map(move |x| (1..i).filter(move |&y| x + y < i).map(move |y| (x, y)))
+    (1..i).flat_map(move |x| {
+        (1..i)
+            .filter(move |&y| x + y < i)
+            .map(move |y| (x, y))
+    })
 }
 
 pub fn part1(input: &str) -> i32 {

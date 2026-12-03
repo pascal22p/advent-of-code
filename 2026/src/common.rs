@@ -8,7 +8,9 @@ where
     let mut frequencies = HashMap::new();
 
     for character in characters {
-        *frequencies.entry(character).or_insert(0) += 1;
+        *frequencies
+            .entry(character)
+            .or_insert(0) += 1;
     }
 
     frequencies
