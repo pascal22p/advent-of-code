@@ -1,8 +1,5 @@
 use itertools::Itertools;
 
-#[allow(dead_code)]
-const COLOURS: [char; 6] = ['r', 'g', 'b', 'y', 'o', 'v'];
-
 pub fn find_minimum_pattern(barcode: &str) -> String {
     let chars: Vec<char> = barcode.chars().collect();
 
@@ -27,61 +24,61 @@ pub fn find_minimum_pattern(barcode: &str) -> String {
         //
         // The resulting pattern would be "abc".
         let columns: Vec<Vec<char>> = (0..length)
-          .map(|i| {
-              chunks
-                .iter()
-                // Get the character at position i from each chunk.
-                // get() also handles the potentially shorter last chunk.
-                .filter_map(|chunk| chunk.get(i))
-                // Ignore wildcards: they don't constrain the pattern.
-                .filter(|&&c| c != '?')
-                .copied()
-                // Keep only distinct characters.
-                // If more than one remains, this position is a conflict.
-                .unique()
-                .collect()
-          })
-          .collect();
+            .map(|i| {
+                chunks
+                    .iter()
+                    // Get the character at position i from each chunk.
+                    // get() also handles the potentially shorter last chunk.
+                    .filter_map(|chunk| chunk.get(i))
+                    // Ignore wildcards: they don't constrain the pattern.
+                    .filter(|&&c| c != '?')
+                    .copied()
+                    // Keep only distinct characters.
+                    // If more than one remains, this position is a conflict.
+                    .unique()
+                    .collect()
+            })
+            .collect();
 
         // The candidate length is valid if every column contains
         // at most one distinct non-wildcard character.
-        if columns.iter().all(|col: &Vec<char>| col.len() <= 1) {
+        if columns.iter().all(|col| col.len() <= 1) {
             // Reconstruct the pattern:
             // - Use the only known character if one exists.
             // - Use '?' if the position was entirely wildcard characters.
             return columns
-              .iter()
-              .map(|col| col.first().copied().unwrap_or('?'))
-              .collect()
-        } else {
-            // At least one position contains conflicting characters.
-            // Try the next longer candidate pattern.
-            continue
+                .iter()
+                .map(|col| col.first().copied().unwrap_or('?'))
+                .collect();
         }
     }
 
     String::new()
 }
 
-pub fn part1(input: &str) -> i32 {
+#[allow(clippy::unused_enumerate_index)]
+pub fn part1(input: &str) -> usize {
     let _total = input.lines().count();
 
     input
-      .lines()
-      .filter(|line| !line.trim().is_empty())
-      .enumerate()
-      .map(|(_index, line)| {
-          let pattern = find_minimum_pattern(line.trim());
-          //println!("{}/{}: Barcode: {}, pattern: {}", index + 1, total, line.trim(), pattern);
-          pattern.len() as i32
-      })
-      .sum()
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .enumerate()
+        .map(|(_index, line)| {
+            let pattern = find_minimum_pattern(line.trim());
+            //println!("{}/{}: Barcode: {}, pattern: {}", index + 1, total, line.trim(), pattern);
+            pattern.len()
+        })
+        .sum()
 }
 
-pub fn part2(input: &str) -> i32 {
-    let long_barcode = input.lines().map(|l| l.trim()).collect::<String>();
+pub fn part2(input: &str) -> usize {
+    let long_barcode = input
+        .lines()
+        .map(str::trim)
+        .collect::<String>();
 
-    find_minimum_pattern(long_barcode.trim()).len() as i32
+    find_minimum_pattern(&long_barcode).len()
 }
 
 #[cfg(test)]
