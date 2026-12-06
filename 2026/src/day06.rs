@@ -92,7 +92,7 @@ pub fn part2(input: &str) -> String {
      * d1 = x1 + y1 from (origin 0,0) => d1 = x + y
      * d2 = x2 + y2 from (0,n) corner => d2 = x + n - y
      * d3 = x3 + y3 from (origin n,0) corner => d3 = n - x + y
-     * d2 = x2 + y2 from (origin n,n) corner => d2 = n - x + n - y = 2n - x - y
+     * d4 = x4 + y4 from (origin n,n) corner => d4 = n - x + n - y = 2n - x - y
      *
      * Using the first 3 we can derive x, y and n =>
      * x = (d1 + d2 - n) / 2
@@ -109,7 +109,7 @@ pub fn part2(input: &str) -> String {
 
     // Find the corner opposite the origin (the greatest distance)
     // and the origin itself (the smallest distance).
-    let axes_distances = corners
+    let corner_distances = corners
         .iter()
         .map(|&corner| {
             (
@@ -120,12 +120,12 @@ pub fn part2(input: &str) -> String {
             )
         })
         .collect::<Vec<(usize, usize)>>();
-    let min_distance_node = axes_distances
+    let min_distance_node = corner_distances
         .iter()
         .min_by_key(|(_, dist)| dist)
         .unwrap()
         .0;
-    let max_distance_node = axes_distances
+    let max_distance_node = corner_distances
         .iter()
         .max_by_key(|(_, dist)| dist)
         .unwrap()
@@ -143,52 +143,52 @@ pub fn part2(input: &str) -> String {
     assert_eq!(remaining.len(), 2, "Only 2 corners should remain");
 
     // Calculate distances from the two adjacent corners.
-    let distances_from_x = bfs(&map, remaining[0]); // d2
-    let distances_from_y = bfs(&map, remaining[1]); // d3
+    let distances_from_x_corner = bfs(&map, remaining[0]); // d2
+    let distances_from_y_corner = bfs(&map, remaining[1]); // d3
 
     // Calculate the grid coordinates of the three known lights.
     // These are the coordinates in system A.
     // There is no need to recalculate n for each point. It was done for sanity check.
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let n1 = f64::midpoint(distances_from_x[&1] as f64, distances_from_y[&1] as f64);
+    let n1 = f64::midpoint(distances_from_x_corner[&1] as f64, distances_from_y_corner[&1] as f64);
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let x1 = (*distances_from_origin.get(&1).unwrap() as f64 + *distances_from_x.get(&1).unwrap() as f64 - n1) / 2.0;
+    let x1 = (*distances_from_origin.get(&1).unwrap() as f64 + *distances_from_x_corner.get(&1).unwrap() as f64 - n1) / 2.0;
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let y1 = (*distances_from_origin.get(&1).unwrap() as f64 + n1 - *distances_from_x.get(&1).unwrap() as f64) / 2.0;
+    let y1 = (*distances_from_origin.get(&1).unwrap() as f64 + n1 - *distances_from_x_corner.get(&1).unwrap() as f64) / 2.0;
 
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let n2 = f64::midpoint(distances_from_x[&2] as f64, distances_from_y[&2] as f64);
+    let n2 = f64::midpoint(distances_from_x_corner[&2] as f64, distances_from_y_corner[&2] as f64);
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let x2 = (*distances_from_origin.get(&2).unwrap() as f64 + *distances_from_x.get(&2).unwrap() as f64 - n2) / 2.0;
+    let x2 = (*distances_from_origin.get(&2).unwrap() as f64 + *distances_from_x_corner.get(&2).unwrap() as f64 - n2) / 2.0;
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let y2 = (*distances_from_origin.get(&2).unwrap() as f64 + n2 - *distances_from_x.get(&2).unwrap() as f64) / 2.0;
+    let y2 = (*distances_from_origin.get(&2).unwrap() as f64 + n2 - *distances_from_x_corner.get(&2).unwrap() as f64) / 2.0;
 
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let n3 = f64::midpoint(distances_from_x[&3] as f64, distances_from_y[&3] as f64);
+    let n3 = f64::midpoint(distances_from_x_corner[&3] as f64, distances_from_y_corner[&3] as f64);
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let x3 = (*distances_from_origin.get(&3).unwrap() as f64 + *distances_from_x.get(&3).unwrap() as f64 - n3) / 2.0;
+    let x3 = (*distances_from_origin.get(&3).unwrap() as f64 + *distances_from_x_corner.get(&3).unwrap() as f64 - n3) / 2.0;
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let y3 = (*distances_from_origin.get(&3).unwrap() as f64 + n3 - *distances_from_x.get(&3).unwrap() as f64) / 2.0;
+    let y3 = (*distances_from_origin.get(&3).unwrap() as f64 + n3 - *distances_from_x_corner.get(&3).unwrap() as f64) / 2.0;
 
     // Recover the coordinates of the light we need to transform.
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let n4 = f64::midpoint(distances_from_x[&2026] as f64, distances_from_y[&2026] as f64);
+    let n4 = f64::midpoint(distances_from_x_corner[&2026] as f64, distances_from_y_corner[&2026] as f64);
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let x4 = (*distances_from_origin.get(&2026).unwrap() as f64 + *distances_from_x.get(&2026).unwrap() as f64 - n4) / 2.0;
+    let x4 = (*distances_from_origin.get(&2026).unwrap() as f64 + *distances_from_x_corner.get(&2026).unwrap() as f64 - n4) / 2.0;
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let y4 = (*distances_from_origin.get(&2026).unwrap() as f64 + n4 - *distances_from_x.get(&2026).unwrap() as f64) / 2.0;
+    let y4 = (*distances_from_origin.get(&2026).unwrap() as f64 + n4 - *distances_from_x_corner.get(&2026).unwrap() as f64) / 2.0;
 
     //println!("n: {n1}, x: {x1}, y: {y1}");
     //println!("n: {n2}, x: {x2}, y: {y2}");
@@ -239,6 +239,8 @@ pub fn part2(input: &str) -> String {
     //
     // R therefore transforms vectors from system A into system B.
     let r = q * p.try_inverse().unwrap();
+
+    assert!((r.transpose() * r - Matrix2::identity()).norm() < 1e-5);
 
     // Calculate the translation vector using the first correspondence:
     //
