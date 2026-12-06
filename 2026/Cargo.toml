@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 itertools = "0.15.0"
+nalgebra = "0.35.0"
 regex = "1.13.2"
 
 [lints.rust]
