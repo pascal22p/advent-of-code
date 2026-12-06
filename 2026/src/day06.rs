@@ -182,7 +182,7 @@ pub fn part2(input: &str) -> String {
     // Recover the coordinates of the light we need to transform.
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
-    let n4 = f64::midpoint(distances_from_x[&4] as f64, distances_from_y[&4] as f64);
+    let n4 = f64::midpoint(distances_from_x[&2026] as f64, distances_from_y[&2026] as f64);
     #[rustfmt::skip]
     #[allow(clippy::cast_precision_loss)]
     let x4 = (*distances_from_origin.get(&2026).unwrap() as f64 + *distances_from_x.get(&2026).unwrap() as f64 - n4) / 2.0;
