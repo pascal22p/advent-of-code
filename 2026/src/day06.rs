@@ -1,3 +1,5 @@
+#![allow(clippy::similar_names)]
+
 use nalgebra::{Matrix2, Vector2};
 use std::collections::{HashMap, HashSet, VecDeque};
 
@@ -48,14 +50,13 @@ fn bfs(graph: &HashMap<usize, HashSet<usize>>, start: usize) -> HashMap<usize, u
     queue.push_back(start);
 
     while let Some(current) = queue.pop_front() {
-        graph
-            .get(&current)
-            .unwrap()
+        let new_dist = distances[&current] + 1;
+        graph[&current]
             .iter()
             .for_each(|neighbour| {
                 if !distances.contains_key(neighbour) {
                     queue.push_back(*neighbour);
-                    distances.insert(*neighbour, distances[&current] + 1);
+                    distances.insert(*neighbour, new_dist);
                 }
             });
     }
@@ -79,6 +80,33 @@ pub fn part1(input: &str) -> usize {
                 .all(|distance| distance == distances_from_corners[0].get(&id))
         })
         .unwrap()
+}
+
+/// Returns (x, y, n) for `id` from BFS distances to three corners:
+/// origin (0,0), (0,n) and (n,0).
+fn grid_coords(
+    distances_from_origin: &HashMap<usize, usize>,
+    distances_from_x_corner: &HashMap<usize, usize>,
+    distances_from_y_corner: &HashMap<usize, usize>,
+    id: usize,
+) -> (i64, i64, i64) {
+    let distances_from_origin_id = i64::try_from(distances_from_origin[&id]).unwrap();
+    let distances_from_x_corner_id = i64::try_from(distances_from_x_corner[&id]).unwrap();
+    let distances_from_y_corner_id = i64::try_from(distances_from_y_corner[&id]).unwrap();
+
+    #[rustfmt::skip]
+    assert_eq!((distances_from_x_corner_id + distances_from_y_corner_id) % 2, 0);
+    let n = i64::midpoint(distances_from_x_corner_id, distances_from_y_corner_id);
+
+    #[rustfmt::skip]
+    assert_eq!((distances_from_origin_id + distances_from_x_corner_id - n) % 2, 0);
+    let x = (distances_from_origin_id + distances_from_x_corner_id - n) / 2;
+
+    #[rustfmt::skip]
+    assert_eq!((distances_from_origin_id + n - distances_from_x_corner_id) % 2, 0);
+    let y = (distances_from_origin_id + n - distances_from_x_corner_id) / 2;
+
+    (x, y, n)
 }
 
 pub fn part2(input: &str) -> String {
@@ -111,14 +139,7 @@ pub fn part2(input: &str) -> String {
     // and the origin itself (the smallest distance).
     let corner_distances = corners
         .iter()
-        .map(|&corner| {
-            (
-                corner,
-                *distances_from_origin
-                    .get(&corner)
-                    .unwrap(),
-            )
-        })
+        .map(|&corner| (corner, distances_from_origin[&corner]))
         .collect::<Vec<(usize, usize)>>();
     let min_distance_node = corner_distances
         .iter()
@@ -149,53 +170,38 @@ pub fn part2(input: &str) -> String {
     // Calculate the grid coordinates of the three known lights.
     // These are the coordinates in system A.
     // There is no need to recalculate n for each point. It was done for sanity check.
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let n1 = f64::midpoint(distances_from_x_corner[&1] as f64, distances_from_y_corner[&1] as f64);
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let x1 = (*distances_from_origin.get(&1).unwrap() as f64 + *distances_from_x_corner.get(&1).unwrap() as f64 - n1) / 2.0;
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let y1 = (*distances_from_origin.get(&1).unwrap() as f64 + n1 - *distances_from_x_corner.get(&1).unwrap() as f64) / 2.0;
-
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let n2 = f64::midpoint(distances_from_x_corner[&2] as f64, distances_from_y_corner[&2] as f64);
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let x2 = (*distances_from_origin.get(&2).unwrap() as f64 + *distances_from_x_corner.get(&2).unwrap() as f64 - n2) / 2.0;
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let y2 = (*distances_from_origin.get(&2).unwrap() as f64 + n2 - *distances_from_x_corner.get(&2).unwrap() as f64) / 2.0;
-
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let n3 = f64::midpoint(distances_from_x_corner[&3] as f64, distances_from_y_corner[&3] as f64);
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let x3 = (*distances_from_origin.get(&3).unwrap() as f64 + *distances_from_x_corner.get(&3).unwrap() as f64 - n3) / 2.0;
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let y3 = (*distances_from_origin.get(&3).unwrap() as f64 + n3 - *distances_from_x_corner.get(&3).unwrap() as f64) / 2.0;
-
+    let (x1, y1, n1) = grid_coords(
+        &distances_from_origin,
+        &distances_from_x_corner,
+        &distances_from_y_corner,
+        1,
+    );
+    let (x2, y2, n2) = grid_coords(
+        &distances_from_origin,
+        &distances_from_x_corner,
+        &distances_from_y_corner,
+        2,
+    );
+    let (x3, y3, n3) = grid_coords(
+        &distances_from_origin,
+        &distances_from_x_corner,
+        &distances_from_y_corner,
+        3,
+    );
     // Recover the coordinates of the light we need to transform.
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let n4 = f64::midpoint(distances_from_x_corner[&2026] as f64, distances_from_y_corner[&2026] as f64);
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let x4 = (*distances_from_origin.get(&2026).unwrap() as f64 + *distances_from_x_corner.get(&2026).unwrap() as f64 - n4) / 2.0;
-    #[rustfmt::skip]
-    #[allow(clippy::cast_precision_loss)]
-    let y4 = (*distances_from_origin.get(&2026).unwrap() as f64 + n4 - *distances_from_x_corner.get(&2026).unwrap() as f64) / 2.0;
+    let (x_n, y_n, n_n) = grid_coords(
+        &distances_from_origin,
+        &distances_from_x_corner,
+        &distances_from_y_corner,
+        2026,
+    );
 
     //println!("n: {n1}, x: {x1}, y: {y1}");
     //println!("n: {n2}, x: {x2}, y: {y2}");
     //println!("n: {n3}, x: {x3}, y: {y3}");
     //println!("n: {n4}, x: {x4}, y: {y4}");
 
-    assert!((n1 - n2).abs() < f64::EPSILON && (n1 - n3).abs() < f64::EPSILON && (n1 - n4).abs() < f64::EPSILON);
+    assert!(n1 == n2 && n1 == n3 && n1 == n_n);
 
     /*
      * We now have three corresponding coordinates of the 3 known point from the grid (coordinate system A).
@@ -220,7 +226,7 @@ pub fn part2(input: &str) -> String {
     let p = Matrix2::new(
         x2 - x1, x3 - x1,
         y2 - y1, y3 - y1,
-    );
+    ).cast::<f64>();
 
     // Q contains the equivalent vectors in coordinate system B.
     // The three known correspondences are:
@@ -238,9 +244,16 @@ pub fn part2(input: &str) -> String {
     //   R = Q * inverse(P)
     //
     // R therefore transforms vectors from system A into system B.
-    let r = q * p.try_inverse().unwrap();
+    let r_float = q * p.try_inverse().unwrap();
 
-    assert!((r.transpose() * r - Matrix2::identity()).norm() < 1e-5);
+    assert!(
+        r_float
+            .iter()
+            .all(|x| (x - x.round()).abs() < 1e-5),
+        "{r_float} is not an integer matrix"
+    );
+
+    assert!((r_float.transpose() * r_float - Matrix2::identity()).norm() < 1e-5);
 
     // Calculate the translation vector using the first correspondence:
     //
@@ -248,17 +261,17 @@ pub fn part2(input: &str) -> String {
     //   t  = B1 - R * A1
     //
     // This ensures that point 1 maps exactly to (47, 30).
-    let a1 = Vector2::new(x1, y1);
-    let b1 = Vector2::new(47.0, 30.0);
-    let t = b1 - r * a1;
+    let a1 = Vector2::new(x1, y1).cast::<f64>();
+    let b1 = Vector2::new(47.0, 30.0).cast::<f64>();
+    let t = b1 - r_float * a1;
 
     // Apply the transformation to point 4:
     //
     //   B4 = R * A4 + t
     //
     // The result is the light's position in coordinate system B.
-    let a4 = Vector2::new(x4, y4);
-    let result = r * a4 + t;
+    let a4 = Vector2::new(x_n, y_n).cast::<f64>();
+    let result = r_float * a4 + t;
 
     // puzzle is working on integers only
     assert!(
