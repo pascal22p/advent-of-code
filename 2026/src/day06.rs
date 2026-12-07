@@ -82,8 +82,12 @@ pub fn part1(input: &str) -> usize {
         .unwrap()
 }
 
-/// Returns (x, y, n) for `id` from BFS distances to three corners:
-/// origin (0,0), (0,n) and (n,0).
+/// Returns (x, y, n) for light `id` in system A, from the BFS distances
+/// d_1, d_2, d_3 to three corners: origin (0,0), (0,n) and (n,0).
+///
+///   n = (d_2 + d_3) / 2
+///   x = (d_1 + d_2 - n) / 2
+///   y = (d_1 - d_2 + n) / 2
 fn grid_coords(
     distances_from_origin: &HashMap<usize, usize>,
     distances_from_x_corner: &HashMap<usize, usize>,
@@ -111,21 +115,25 @@ fn grid_coords(
 
 pub fn part2(input: &str) -> String {
     /*
-     * From the distances how to get coordinates.
-     * Distances calculated in part1 are called Manhattan distances. d = x + y
-     * Part1 calculated distances from 4 corners foe each point so 4 equations
-     * Using the distances from multiple corners we can derive the coordinate any node.
+     * Recover temporary grid coordinates.
      *
-     * n is the size of the grid
-     * d1 = x1 + y1 from (origin 0,0) => d1 = x + y
-     * d2 = x2 + y2 from (0,n) corner => d2 = x + n - y
-     * d3 = x3 + y3 from (origin n,0) corner => d3 = n - x + y
-     * d4 = x4 + y4 from (origin n,n) corner => d4 = n - x + n - y = 2n - x - y
+     * Distances calculated in part1 are Manhattan distances. Part1 measured the
+     * distance from each of the 4 corners to every light, so there are 4
+     * equations per light. Three of them are enough to recover its coordinates.
      *
-     * Using the first 3 we can derive x, y and n =>
-     * x = (d1 + d2 - n) / 2
-     * y = (d1 - d2 + n) / 2
-     * n = (d2 + d3) / 2
+     * n is the size of the grid. For a light at (x, y), the distances from the
+     * corners are:
+     *
+     *   d_1 = x + y                  from (0,0)
+     *   d_2 = x + n - y              from (0,n)
+     *   d_3 = n - x + y              from (n,0)
+     *   d_4 = 2n - x - y             from (n,n)   (not needed)
+     *
+     * Solving the first three gives:
+     *
+     *   n = (d_2 + d_3) / 2
+     *   x = (d_1 + d_2 - n) / 2
+     *   y = (d_1 - d_2 + n) / 2
      */
 
     let map = build_hash_map(input);
@@ -133,7 +141,7 @@ pub fn part2(input: &str) -> String {
 
     // Choose an arbitrary corner as the origin (0, 0). I.e. the first one.
     let origin = corners.first().unwrap();
-    let distances_from_origin = bfs(&map, *origin); // d1
+    let distances_from_origin = bfs(&map, *origin); // d_1
 
     // Find the corner opposite the origin (the greatest distance)
     // and the origin itself (the smallest distance).
@@ -152,9 +160,9 @@ pub fn part2(input: &str) -> String {
         .unwrap()
         .0;
 
-    // The two remaining corners are adjacent to the origin.
-    // They define the positive X and Y axes. Their order is arbitrary,
-    // but must remain consistent throughout the coordinate calculation.
+    // The two remaining corners are adjacent to the origin: (0,n) and (n,0).
+    // They define the axes. Their order is arbitrary, but must remain
+    // consistent throughout the coordinate calculation.
     let remaining: Vec<_> = corners
         .iter()
         .filter(|&&corner| corner != min_distance_node && corner != max_distance_node)
@@ -164,72 +172,77 @@ pub fn part2(input: &str) -> String {
     assert_eq!(remaining.len(), 2, "Only 2 corners should remain");
 
     // Calculate distances from the two adjacent corners.
-    let distances_from_x_corner = bfs(&map, remaining[0]); // d2
-    let distances_from_y_corner = bfs(&map, remaining[1]); // d3
+    let distances_from_x_corner = bfs(&map, remaining[0]); // d_2
+    let distances_from_y_corner = bfs(&map, remaining[1]); // d_3
 
-    // Calculate the grid coordinates of the three known lights.
-    // These are the coordinates in system A.
-    // There is no need to recalculate n for each point. It was done for sanity check.
-    let (x1, y1, n1) = grid_coords(
+    // Calculate the temporary coordinates a_k of lights 1, 2 and 3 in system A.
+    // There is no need to recalculate n for each light. It is done as a sanity check.
+    let (x_1, y_1, n_1) = grid_coords(
         &distances_from_origin,
         &distances_from_x_corner,
         &distances_from_y_corner,
         1,
     );
-    let (x2, y2, n2) = grid_coords(
+    let (x_2, y_2, n_2) = grid_coords(
         &distances_from_origin,
         &distances_from_x_corner,
         &distances_from_y_corner,
         2,
     );
-    let (x3, y3, n3) = grid_coords(
+    let (x_3, y_3, n_3) = grid_coords(
         &distances_from_origin,
         &distances_from_x_corner,
         &distances_from_y_corner,
         3,
     );
-    // Recover the coordinates of the light we need to transform.
-    let (x_n, y_n, n_n) = grid_coords(
+    // Recover the temporary coordinates a_2026 of the light we need to transform.
+    let (x_2026, y_2026, n_2026) = grid_coords(
         &distances_from_origin,
         &distances_from_x_corner,
         &distances_from_y_corner,
         2026,
     );
 
-    //println!("n: {n1}, x: {x1}, y: {y1}");
-    //println!("n: {n2}, x: {x2}, y: {y2}");
-    //println!("n: {n3}, x: {x3}, y: {y3}");
-    //println!("n: {n4}, x: {x4}, y: {y4}");
+    //println!("n: {n_1}, x: {x_1}, y: {y_1}");
+    //println!("n: {n_2}, x: {x_2}, y: {y_2}");
+    //println!("n: {n_3}, x: {x_3}, y: {y_3}");
+    //println!("n: {n_2026}, x: {x_2026}, y: {y_2026}");
 
-    assert!(n1 == n2 && n1 == n3 && n1 == n_n);
+    assert!(n_1 == n_2 && n_1 == n_3 && n_1 == n_2026);
 
     /*
-     * We now have three corresponding coordinates of the 3 known point from the grid (coordinate system A).
-     * We have the coordinates for the same points in a second coordinate B from the puzzle input
+     * Determine the orientation and position.
      *
-     * The 3 points form 2 vectors. They can be used to calculate the linear transformation to transform A to B.
+     * We now have the temporary coordinates a_k of the 3 known lights in
+     * system A. The puzzle gives the required coordinates b_k of the same
+     * lights in system B.
      *
-     * We want to find a transformation:
+     * We want the transformation from the coordinate system A to B:
      *
-     *   B = R * A + t
+     *   b = R * a + t
      *
      * R is a 2x2 matrix representing rotation and/or reflection.
      * t is a 2D translation vector.
+     *
+     * Subtracting light 1 from lights 2 and 3 eliminates the translation,
+     * leaving two vectors in each system that can be used to find R.
      */
 
-    // P contains the two vectors from point 1 to points 2 and 3
-    // in coordinate system A. These vectors form the basis we transform.
+    // P contains the two vectors from light 1 to lights 2 and 3 in system A.
+    // Each column is one vector:
     //
-    // Each column represents one vector:
-    //   P = [ point2 - point1, point3 - point1 ]
+    //   P = [ a_2 - a_1, a_3 - a_1 ]
     #[rustfmt::skip]
     let p = Matrix2::new(
-        x2 - x1, x3 - x1,
-        y2 - y1, y3 - y1,
+        x_2 - x_1, x_3 - x_1,
+        y_2 - y_1, y_3 - y_1,
     ).cast::<f64>();
 
-    // Q contains the equivalent vectors in coordinate system B.
-    // The three known correspondences are:
+    // Q contains the equivalent vectors in system B:
+    //
+    //   Q = [ b_2 - b_1, b_3 - b_1 ]
+    //
+    // The required coordinates b_k of the known lights are:
     //   Light 1: (47, 30)
     //   Light 2: (29, 59)
     //   Light 3: (56, 35)
@@ -239,53 +252,53 @@ pub fn part2(input: &str) -> String {
         59.0 - 30.0, 35.0 - 30.0,
     );
 
-    // P inverse allows us to solve Q = R * P for R:
+    // Q = R * P, therefore:
     //
-    //   R = Q * inverse(P)
+    //   R = Q * P^-1
     //
-    // R therefore transforms vectors from system A into system B.
+    // R transforms vectors from system A into system B.
     let r_float = q * p.try_inverse().unwrap();
 
     assert!(
         r_float
-            .iter()
-            .all(|x| (x - x.round()).abs() < 1e-5),
+          .iter()
+          .all(|x| (x - x.round()).abs() < 1e-5),
         "{r_float} is not an integer matrix"
     );
 
     assert!((r_float.transpose() * r_float - Matrix2::identity()).norm() < 1e-5);
 
-    // Calculate the translation vector using the first correspondence:
+    // Recover the translation vector using light 1:
     //
-    //   B1 = R * A1 + t
-    //   t  = B1 - R * A1
+    //   b_1 = R * a_1 + t
+    //   t   = b_1 - R * a_1
     //
-    // This ensures that point 1 maps exactly to (47, 30).
-    let a1 = Vector2::new(x1, y1).cast::<f64>();
-    let b1 = Vector2::new(47.0, 30.0).cast::<f64>();
-    let t = b1 - r_float * a1;
+    // This ensures that light 1 maps exactly to (47, 30).
+    let a_1 = Vector2::new(x_1, y_1).cast::<f64>();
+    let b_1 = Vector2::new(47.0, 30.0).cast::<f64>();
+    let t = b_1 - r_float * a_1;
 
-    // Apply the transformation to point 4:
+    // Apply the transformation to light 2026:
     //
-    //   B4 = R * A4 + t
+    //   b_2026 = R * a_2026 + t
     //
-    // The result is the light's position in coordinate system B.
-    let a4 = Vector2::new(x_n, y_n).cast::<f64>();
-    let result = r_float * a4 + t;
+    // The result is the light's position in system B.
+    let a_2026 = Vector2::new(x_2026, y_2026).cast::<f64>();
+    let b_2026 = r_float * a_2026 + t;
 
     // puzzle is working on integers only
     assert!(
-        (result[0] - result[0].round()).abs() < 1e-5,
+        (b_2026[0] - b_2026[0].round()).abs() < 1e-5,
         "{} is not an integer",
-        result[0]
+        b_2026[0]
     );
     assert!(
-        (result[1] - result[1].round()).abs() < 1e-5,
+        (b_2026[1] - b_2026[1].round()).abs() < 1e-5,
         "{} is not an integer",
-        result[1]
+        b_2026[1]
     );
 
-    format!("{},{}", result[0], result[1])
+    format!("{},{}", b_2026[0], b_2026[1])
 }
 
 #[cfg(test)]
@@ -327,13 +340,13 @@ mod tests {
     fn test_part1_2() {
         assert_eq!(
             find_all_corners(&GRAPH.clone())
-                .into_iter()
-                .sorted()
-                .collect::<Vec<usize>>(),
+              .into_iter()
+              .sorted()
+              .collect::<Vec<usize>>(),
             vec![4, 2, 7, 3]
-                .into_iter()
-                .sorted()
-                .collect::<Vec<usize>>()
+              .into_iter()
+              .sorted()
+              .collect::<Vec<usize>>()
         );
     }
 
