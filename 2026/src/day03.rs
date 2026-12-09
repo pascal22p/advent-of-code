@@ -46,8 +46,20 @@ pub fn generate_vector(i: usize) -> impl Iterator<Item = (usize, usize)> {
     })
 }
 
+pub fn read_matrix_into_i32(input: &str) -> Vec<Vec<i32>> {
+    read_matrix(input)
+      .into_iter()
+      .map(|row| {
+          row
+            .into_iter()
+            .map(|col| i32::from(col == '#'))
+            .collect::<Vec<i32>>()
+      })
+      .collect::<Vec<Vec<i32>>>()
+}
+
 pub fn part1(input: &str) -> i32 {
-    let matrix = read_matrix(input);
+    let matrix = read_matrix_into_i32(input);
 
     generate_squares(matrix.len())
         .map(|corners| walk(&matrix, &corners))
@@ -59,7 +71,7 @@ pub fn square_coordinates(dx: usize, dy: usize) -> Vec<(usize, usize)> {
 }
 
 pub fn part2(input: &str) -> i32 {
-    let matrix = read_matrix(input);
+    let matrix = read_matrix_into_i32(input);
 
     part1(input)
         + generate_vector(matrix.len())
@@ -153,14 +165,14 @@ mod tests {
 
     #[test]
     fn test_part1_5() {
-        let matrix = read_matrix(INPUT1);
+        let matrix = read_matrix_into_i32(INPUT1);
         let coordinates: Vec<(usize, usize)> = vec![(0, 0), (0, 4), (4, 0), (4, 4)];
         assert_eq!(walk(&matrix, &coordinates), 1);
     }
 
     #[test]
     fn test_part1_6() {
-        let matrix = read_matrix(INPUT1);
+        let matrix = read_matrix_into_i32(INPUT1);
         let coordinate = vec![(0, 0), (0, 4), (4, 0), (4, 4)].into_iter();
         assert!(check_coordinates(&matrix, coordinate));
     }

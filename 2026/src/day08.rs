@@ -94,7 +94,7 @@ pub fn part2(seed: &str, start: usize, length: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-/*
+
     #[test]
     fn test_part1_1() {
         assert_eq!(make_pasword("abcde", 60, 8), "dceacbed");
@@ -114,7 +114,7 @@ mod tests {
     fn test_part2_1() {
         assert_eq!(part2("abcde", 60, 8), "dceacbed");
     }
-*/
+
     #[test]
     fn test_part2_2() {
         assert_eq!(part2("abcde", 100000000000060, 8), "edebcaac");
