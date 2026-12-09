@@ -294,7 +294,7 @@ mod tests {
             },
         ];
 
-        assert_eq!(build_equations(INPUT1, Axis::X), expected);
+        assert_eq!(build_equations(INPUT1, &Axis::X), expected);
     }
 
     #[test]

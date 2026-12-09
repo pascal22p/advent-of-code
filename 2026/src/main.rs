@@ -6,6 +6,7 @@ mod day04;
 mod day05;
 mod day06;
 mod day07;
+mod day08;
 
 fn main() {
     let input1 = include_str!("../inputs/day01.txt");
@@ -75,4 +76,16 @@ fn main() {
 
     let result72 = day07::part2(input7);
     println!("day 7, Part 2: {result72}");
+
+    // ==========================
+
+    let seed = "tgvndjps";
+    let start = 1404;
+    let length = 16;
+
+    let result81 = day08::part1(seed, start, length);
+    println!("day 8, Part 1: {result81}");
+
+    let result82 = day08::part2(seed, start + 100000000000000, length);
+    println!("day 8, Part 2: {result82}");
 }
