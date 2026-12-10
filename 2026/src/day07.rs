@@ -78,7 +78,7 @@ pub fn build_constant_transformation(input: &str, axis: &Axis) -> Equation {
     };
     Equation {
         terms: vec![(unknown.parse().unwrap(), 1.0)],
-        constant: - constant.parse::<f64>().unwrap(),
+        constant: -constant.parse::<f64>().unwrap(),
     }
 }
 

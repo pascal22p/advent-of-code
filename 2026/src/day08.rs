@@ -1,9 +1,11 @@
-
 pub fn make_pasword(seed: &str, start: usize, length: usize) -> String {
     let mut hash = String::from(seed);
     let mut i = 0;
     while hash.len() < start + length {
-        let append = hash[i..2*i+1].chars().rev().collect::<String>();
+        let append = hash[i..2 * i + 1]
+            .chars()
+            .rev()
+            .collect::<String>();
 
         if seed == "abcde" {
             match i {
@@ -28,17 +30,17 @@ pub fn make_pasword(seed: &str, start: usize, length: usize) -> String {
             }
         }
 
-        i+=1;
+        i += 1;
     }
-    hash[start-1..(start+length-1)].to_string()
+    hash[start - 1..(start + length - 1)].to_string()
 }
 
 pub fn find_iteration_m(start: usize, seed_length: usize) -> usize {
     // the hash grows by n(n+1)/2 from each iteration n
     let mut n = 0;
     while start >= seed_length + n * (n + 1) / 2 {
-        n+=1;
-    };
+        n += 1;
+    }
     n
 }
 
@@ -119,5 +121,4 @@ mod tests {
     fn test_part2_2() {
         assert_eq!(part2("abcde", 100000000000060, 8), "edebcaac");
     }
-
 }

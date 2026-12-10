@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::hash::Hash;
 use std::{fmt::Display, fs};
 
-
 pub(crate) fn frequency_distribution<A>(characters: impl Iterator<Item = A>) -> HashMap<A, usize>
 where
     A: Eq + Hash,
@@ -22,11 +21,7 @@ pub(crate) fn read_matrix(input: &str) -> Vec<Vec<char>> {
     input
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .map(|line| {
-            line.trim()
-                .chars()
-                .collect()
-        })
+        .map(|line| line.trim().chars().collect())
         .collect()
 }
 
@@ -42,18 +37,26 @@ pub(crate) fn print_matrix<A: std::fmt::Display>(matrix: &[Vec<A>]) {
 
 pub fn write_matrix<A: Display>(matrix: &[Vec<A>], path: &str) -> std::io::Result<()> {
     let content = matrix
-      .iter()
-      .map(|row| row.iter().map(ToString::to_string).collect::<String>())
-      .collect::<Vec<_>>()
-      .join("\n");
+        .iter()
+        .map(|row| {
+            row.iter()
+                .map(ToString::to_string)
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
 
     fs::write(path, content)
 }
 
 pub fn matrix_to_string<A: Display>(matrix: &[Vec<A>]) -> String {
     matrix
-      .iter()
-      .map(|row| row.iter().map(ToString::to_string).collect::<String>())
-      .collect::<Vec<_>>()
-      .join("\n")
+        .iter()
+        .map(|row| {
+            row.iter()
+                .map(ToString::to_string)
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }

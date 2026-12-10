@@ -261,8 +261,8 @@ pub fn part2(input: &str) -> String {
 
     assert!(
         r_float
-          .iter()
-          .all(|x| (x - x.round()).abs() < 1e-5),
+            .iter()
+            .all(|x| (x - x.round()).abs() < 1e-5),
         "{r_float} is not an integer matrix"
     );
 
@@ -340,13 +340,13 @@ mod tests {
     fn test_part1_2() {
         assert_eq!(
             find_all_corners(&GRAPH.clone())
-              .into_iter()
-              .sorted()
-              .collect::<Vec<usize>>(),
+                .into_iter()
+                .sorted()
+                .collect::<Vec<usize>>(),
             vec![4, 2, 7, 3]
-              .into_iter()
-              .sorted()
-              .collect::<Vec<usize>>()
+                .into_iter()
+                .sorted()
+                .collect::<Vec<usize>>()
         );
     }
 

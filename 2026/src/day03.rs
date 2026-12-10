@@ -48,14 +48,13 @@ pub fn generate_vector(i: usize) -> impl Iterator<Item = (usize, usize)> {
 
 pub fn read_matrix_into_i32(input: &str) -> Vec<Vec<i32>> {
     read_matrix(input)
-      .into_iter()
-      .map(|row| {
-          row
-            .into_iter()
-            .map(|col| i32::from(col == '#'))
-            .collect::<Vec<i32>>()
-      })
-      .collect::<Vec<Vec<i32>>>()
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .map(|col| i32::from(col == '#'))
+                .collect::<Vec<i32>>()
+        })
+        .collect::<Vec<Vec<i32>>>()
 }
 
 pub fn part1(input: &str) -> i32 {
