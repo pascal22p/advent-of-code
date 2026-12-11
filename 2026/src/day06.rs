@@ -83,11 +83,11 @@ pub fn part1(input: &str) -> usize {
 }
 
 /// Returns (x, y, n) for light `id` in system A, from the BFS distances
-/// d_1, d_2, d_3 to three corners: origin (0,0), (0,n) and (n,0).
+/// `d_1`, `d_2`, `d_3` to three corners: origin (0,0), (0,n) and (n,0).
 ///
-///   n = (d_2 + d_3) / 2
-///   x = (d_1 + d_2 - n) / 2
-///   y = (d_1 - d_2 + n) / 2
+///   n = (`d_2` + `d_3`) / 2
+///   x = (`d_1` + `d_2` - n) / 2
+///   y = (`d_1` - `d_2` + n) / 2
 fn grid_coords(
     distances_from_origin: &HashMap<usize, usize>,
     distances_from_x_corner: &HashMap<usize, usize>,

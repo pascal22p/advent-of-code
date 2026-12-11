@@ -1,3 +1,5 @@
+#![allow(clippy::similar_names)]
+
 mod common;
 mod day01;
 mod day02;
@@ -9,6 +11,7 @@ mod day07;
 mod day08;
 mod day09;
 mod day10;
+mod day11;
 
 fn main() {
     let input1 = include_str!("../inputs/day01.txt");
@@ -88,7 +91,7 @@ fn main() {
     let result81 = day08::part1(seed, start, length);
     println!("day 8, Part 1: {result81}");
 
-    let result82 = day08::part2(seed, start + 100000000000000, length);
+    let result82 = day08::part2(seed, start + 100_000_000_000_000, length);
     println!("day 8, Part 2: {result82}");
 
     // ==========================
@@ -110,7 +113,16 @@ fn main() {
     let result101 = day10::part1(input10);
     println!("day 10, Part 1: {result101}");
 
-    let result102 = day10::part2(input10);
-    println!("day 10, Part 2: {result102}");
+    //let result102 = day10::part2(input10);
+    //println!("day 10, Part 2: {result102}");
 
+    // ==========================
+
+    let input11 = include_str!("../inputs/day11.txt");
+
+    let result111 = day11::part1(input11);
+    println!("day 11, Part 1: {result111}");
+
+    let result112 = day11::part2(input11);
+    println!("day 11, Part 2: {result112}");
 }

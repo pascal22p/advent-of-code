@@ -70,8 +70,8 @@ pub fn resolve(below: char, right: char, above: char, left: char) -> char {
     }
 }
 
-pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
-    let mut new_matrix = matrix.clone();
+pub fn fill_matrix(matrix: &[Vec<char>]) -> Vec<Vec<char>> {
+    let mut new_matrix = matrix.to_owned();
     let rows = matrix.len();
     let columns = matrix[0].len();
 
@@ -84,7 +84,7 @@ pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
     // first row
     for j in 1..columns - 1 {
         if matrix[0][j] == '.' {
-            new_matrix[0][j] = resolve(matrix[1][j], matrix[0][j + 1], '#', matrix[0][j - 1])
+            new_matrix[0][j] = resolve(matrix[1][j], matrix[0][j + 1], '#', matrix[0][j - 1]);
         }
     }
 
@@ -96,14 +96,14 @@ pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
                 matrix[rows - 1][j + 1],
                 matrix[rows - 2][j],
                 matrix[rows - 1][j - 1],
-            )
+            );
         }
     }
 
     // first column
     for j in 1..rows - 1 {
         if matrix[j][0] == '.' {
-            new_matrix[j][0] = resolve(matrix[j + 1][0], matrix[j][1], matrix[j - 1][0], '#')
+            new_matrix[j][0] = resolve(matrix[j + 1][0], matrix[j][1], matrix[j - 1][0], '#');
         }
     }
 
@@ -115,7 +115,7 @@ pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
                 '#',
                 matrix[j - 1][columns - 1],
                 matrix[j][columns - 2],
-            )
+            );
         }
     }
 
@@ -127,7 +127,7 @@ pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
                     matrix[i][j + 1],
                     matrix[i - 1][j],
                     matrix[i][j - 1],
-                )
+                );
             }
         }
     }
@@ -135,7 +135,8 @@ pub fn fill_matrix(matrix: &Vec<Vec<char>>) -> Vec<Vec<char>> {
     new_matrix
 }
 
-pub fn print_time(matrix: &Vec<Vec<char>>) -> usize {
+#[allow(clippy::needless_range_loop)]
+pub fn print_time(matrix: &[Vec<char>]) -> usize {
     let mut total = 0;
     for i in 0..matrix.len() {
         for j in 0..matrix[0].len() {
@@ -167,13 +168,6 @@ pub fn part1(input: &str) -> usize {
         current = next;
     }
 
-    let remaining = current
-        .iter()
-        .flatten()
-        .filter(|&&c| c == '.')
-        .count();
-    println!("remaing `.`: {remaining}");
-    println!("line 0: {:?}", current[0]);
     let _ = write_matrix(&current, "day09-before.txt");
 
     print_time(&current)
@@ -274,7 +268,7 @@ pub fn next_position(
 }
 
 fn forward_step(
-    current: &mut Vec<Vec<char>>,
+    current: &mut [Vec<char>],
     position: &mut (usize, usize),
     from: &mut (usize, usize),
     decisions: &mut Vec<Decision>,
@@ -341,7 +335,7 @@ fn forward_step(
 }
 
 fn backward_step(
-    current: &mut Vec<Vec<char>>,
+    current: &mut [Vec<char>],
     position: &mut (usize, usize),
     from: &mut (usize, usize),
     decisions: &mut Vec<Decision>,
@@ -424,31 +418,31 @@ pub fn part2(input: &str) -> String {
         'F' => (1, start.1),
         _ => panic!("wrong start"),
     };
-    println!(
-        "start: (0, {}) at `{}`. Previous: (0, {}) at {}",
-        start.1,
-        &current[0][start.1],
-        start.1 - 1,
-        &current[0][start.1 - 1]
-    );
+    //println!(
+    //    "start: (0, {}) at `{}`. Previous: (0, {}) at {}",
+    //    start.1,
+    //    current[0][start.1],
+    //    start.1 - 1,
+    //    current[0][start.1 - 1]
+    //);
     let mut decisions: Vec<Decision> = Vec::new();
     let mut position = start;
     let mut from = start_from;
 
-    let mut iterations = 0;
+    //let mut iterations = 0;
 
     'search: loop {
-        iterations += 1;
+        //iterations += 1;
 
-        if iterations % 100_000 == 0 {
-            println!(
-                "iterations: {}, decisions: {}, position: {:?}, from: {:?}",
-                iterations,
-                decisions.len(),
-                position,
-                from
-            );
-        }
+        //if iterations % 100_000 == 0 {
+        //    println!(
+        //        "iterations: {}, decisions: {}, position: {:?}, from: {:?}",
+        //        iterations,
+        //        decisions.len(),
+        //        position,
+        //        from
+        //    );
+        //}
 
         if forward_step(
             &mut current,

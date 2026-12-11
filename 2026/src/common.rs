@@ -29,7 +29,7 @@ pub(crate) fn read_matrix(input: &str) -> Vec<Vec<char>> {
 pub(crate) fn print_matrix<A: std::fmt::Display>(matrix: &[Vec<A>]) {
     for row in matrix {
         for col in row {
-            print!("{} ", col);
+            print!("{col} ");
         }
         println!();
     }

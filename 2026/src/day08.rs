@@ -2,7 +2,7 @@ pub fn make_pasword(seed: &str, start: usize, length: usize) -> String {
     let mut hash = String::from(seed);
     let mut i = 0;
     while hash.len() < start + length {
-        let append = hash[i..2 * i + 1]
+        let append = hash[i..=2 * i]
             .chars()
             .rev()
             .collect::<String>();
@@ -119,6 +119,6 @@ mod tests {
 
     #[test]
     fn test_part2_2() {
-        assert_eq!(part2("abcde", 100000000000060, 8), "edebcaac");
+        assert_eq!(part2("abcde", 100_000_000_000_060, 8), "edebcaac");
     }
 }
