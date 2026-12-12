@@ -11,6 +11,7 @@ mod day07;
 mod day08;
 mod day09;
 mod day10;
+mod day10_2;
 mod day11;
 
 fn main() {
@@ -113,8 +114,8 @@ fn main() {
     let result101 = day10::part1(input10);
     println!("day 10, Part 1: {result101}");
 
-    //let result102 = day10::part2(input10);
-    //println!("day 10, Part 2: {result102}");
+    let result102 = day10_2::part2(input10);
+    println!("day 10, Part 2: {result102}");
 
     // ==========================
 
