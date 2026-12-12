@@ -195,7 +195,7 @@ for pipe in [HORIZONTAL, VERTICAL, L, J, SEVEN, F] {
     let mut candidate = domains.clone();
     candidate[row][col] = pipe;
 
-    if solve(&mut candidate, stats, depth + 1) {
+    if solve(&mut candidate) {
         *domains = candidate;
         return true;
     }
@@ -243,8 +243,6 @@ The central idea is to avoid guessing unnecessarily: deduce everything that can 
 The solver is **complete**: if a solution exists, the search will find it, and if none exists it will exhaust the search space and report failure. It is not guaranteed to be fast. Like any backtracking search over a CSP, the worst case is exponential in the number of cells, and propagation and MRV only improve typical behaviour. The progress output shows how this plays out in practice: a large input can accumulate hundreds of millions of propagation steps across only a few thousand solver calls, because each call sweeps the whole grid.
 
 ## Appendix: instrumentation and output
-
-**`SolverStats`.** The solver counts recursive calls, decisions, propagation failures, loop failures, maximum depth and propagation steps, and records the start time. `propagate` prints a progress line every million steps, giving the step count, the current sweep and position, the number of solver calls and the elapsed time. The propagation step count is cumulative across recursive calls. This instrumentation does not affect the constraint rules.
 
 **`solution_matrix`.** Fully determined domains map back to characters (`HORIZONTAL` to `-`, `VERTICAL` to `|`, `SEVEN` to `7`, `WALL` to `#`, and so on). If any cell is unresolved or empty, it returns `None`, since picking an arbitrary value would not give a proven solution.
 
