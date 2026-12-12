@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::{fmt::Display, fs};
@@ -25,7 +27,6 @@ pub(crate) fn read_matrix(input: &str) -> Vec<Vec<char>> {
         .collect()
 }
 
-#[allow(dead_code)]
 pub(crate) fn print_matrix<A: std::fmt::Display>(matrix: &[Vec<A>]) {
     for row in matrix {
         for col in row {

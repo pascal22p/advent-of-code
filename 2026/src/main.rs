@@ -10,6 +10,7 @@ mod day06;
 mod day07;
 mod day08;
 mod day09;
+pub mod day09_2;
 mod day10;
 mod day10_2;
 mod day11;
@@ -97,15 +98,13 @@ fn main() {
 
     // ==========================
 
-    /*
     let input9 = include_str!("../inputs/day09.txt");
 
     let result91 = day09::part1(input9);
     println!("day 9, Part 1: {result91}");
 
-    let _ = day09::part2(input9);
-    println!("day 9, Part 2: ???");
-    */
+    let result92 = day09_2::part2(input9);
+    println!("day 9, Part 2: {}", day09_2::print_time(&result92));
 
     // ==========================
 
