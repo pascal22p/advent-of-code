@@ -13,7 +13,7 @@ Materialising the complete grid is impractical. Each recursive level multiplies 
 
 The implementation avoids building the expanded grid. Instead, it repeatedly composes compact summaries that preserve exactly the information a surrounding room needs: which positions on the room's boundary are connected, and the shortest distance between each reachable pair.
 
-This is a form of **hierarchical shortest-path computation**. It is related to graph contraction and separator-based pathfinding: the interior of a region is abstracted away, while selected boundary states preserve the routes that can pass through the region.
+This is a form of **hierarchical shortest-path computation**. It is related to [graph contraction](https://en.wikipedia.org/wiki/Contraction_(graph_theory)) and [separator-based graph methods](https://en.wikipedia.org/wiki/Graph_separator): the interior of a region is abstracted away, while selected boundary states preserve the routes that can pass through the region.
 
 ## 2. The key distinction: room types versus room instances
 
@@ -139,7 +139,7 @@ let distances = bfs(map, entry);
 
 `bfs` uses a `VecDeque` as a first-in, first-out queue. Starting at the supplied opening, it visits open cells in the four cardinal directions and records the distance at which each cell is first reached.
 
-Every grid move costs exactly one, so this is an unweighted graph. Breadth-first search (BFS) discovers vertices in nondecreasing distance order; consequently, the first distance recorded for a cell is its shortest distance from the start.
+Every grid move costs exactly one, so this is an unweighted graph. [Breadth-first search (BFS)](https://en.wikipedia.org/wiki/Breadth-first_search) discovers vertices in nondecreasing distance order; consequently, the first distance recorded for a cell is its shortest distance from the start.
 
 `calculate_boundary_distances` looks up the other boundary openings in the BFS result and stores reachable pairs in `RoomPaths.distances`.
 
@@ -193,7 +193,7 @@ The composed parent has side length `rows * child_size` (the code assumes square
 
 The previous graph-building approach could create a large weighted graph and only afterwards discover that many connected regions could never contribute to the parent's boundary summary.
 
-The new code first performs a connectivity-only pass. It uses **disjoint-set union**, commonly called **Union-Find**, to merge connected components without storing weighted paths or constructing graph edges.
+The new code first performs a connectivity-only pass. It uses **[disjoint-set union](https://en.wikipedia.org/wiki/Disjoint-set_data_structure)**, commonly called **Union-Find**, to merge connected components without storing weighted paths or constructing graph edges.
 
 The companion Union-Find walkthrough explains the `parent` and `size` arrays, path compression, and union by size. The important properties used here are:
 
@@ -426,7 +426,7 @@ Notice the two levels of filtering:
 
 ## 9. Building the weighted graph
 
-The graph is represented as an adjacency list:
+The graph is represented as an [adjacency list](https://en.wikipedia.org/wiki/Adjacency_list):
 
 ```rust
 Vec<Vec<(usize, usize)>>
@@ -510,13 +510,13 @@ The parent coordinates are not stored in the child summary. They are calculated 
 
 The Union-Find prepass has already predicted which global components are useful. The weighted graph is now built from the retained openings and edges.
 
-The code still performs a graph traversal over this actual weighted graph. This identifies the graph components and ensures Dijkstra is run only among boundary openings that are connected in the graph.
+The code still performs a graph traversal over this actual weighted graph. This identifies its [connected components](https://en.wikipedia.org/wiki/Component_(graph_theory)) and ensures Dijkstra is run only among boundary openings that are connected in the graph.
 
 `boundary_indices[node]` maps a graph node back to the indices of parent-boundary openings represented by it. The code then uses BFS-style traversal with a `VecDeque` to collect graph connected components.
 
 For each graph component, it counts the parent-boundary openings represented by its nodes. Components with fewer than two parent-boundary openings are discarded, because they cannot provide a pairwise distance for the parent summary.
 
-This graph traversal is not redundant with the prepass:
+The traversal uses the standard graph-component idea: a component is a maximal set of vertices in which every pair is joined by a path ([connected components](https://en.wikipedia.org/wiki/Component_(graph_theory))). This graph traversal is not redundant with the prepass:
 
 - the prepass is a cheap connectivity filter over local components and interfaces, performed before graph allocation;
 - the later traversal checks and groups the actual graph that was constructed, so shortest-path work can be restricted to its connected components.
@@ -525,7 +525,7 @@ This graph traversal is not redundant with the prepass:
 
 For each retained graph component, the code gathers its parent-boundary opening indices. It then runs Dijkstra from each boundary opening and records distances to the later openings in that component.
 
-Dijkstra is appropriate because graph edges have non-negative but not necessarily equal weights:
+[Dijkstra's algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) is appropriate because graph edges have non-negative but not necessarily equal weights:
 
 - child-internal edges can have weights greater than one;
 - edges between adjacent children have weight one.
@@ -566,7 +566,7 @@ let new_distance = distance + cost;
 
 If this is smaller than the best known distance, it updates the distance and pushes a new queue entry.
 
-This is the standard Dijkstra algorithm for a graph with non-negative edge weights.
+This is the standard [Dijkstra algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) for a graph with non-negative edge weights.
 
 ### 12.3 Store each boundary pair once
 
@@ -658,7 +658,7 @@ The connectivity prepass performs:
 3. unions across matching interfaces;
 4. a scan of parent-boundary openings to identify global components with at least two boundary openings.
 
-With path compression and union by size, Union-Find operations have amortised near-constant cost, commonly expressed using the inverse Ackermann function `α(n)`. The prepass is therefore close to linear in the number of local components and interface connections it examines.
+With path compression and union by size, [Union-Find](https://en.wikipedia.org/wiki/Disjoint-set_data_structure) operations have amortised near-constant cost, commonly expressed using the inverse Ackermann function `α(n)`. The prepass is therefore close to linear in the number of local components and interface connections it examines.
 
 The weighted graph is then allocated only for active openings belonging to useful components. Its connected components are found in `O(v + e)`. A binary-heap Dijkstra run costs approximately:
 
@@ -684,12 +684,3 @@ The algorithm replaces an enormous recursively expanded grid with a hierarchy of
 8. The new `RoomPaths` summaries become the input to the next composition pass.
 
 The central idea is that **the interior of a room can be discarded once its boundary openings and shortest distances between reachable boundary pairs have been summarised**. Reusing those summaries makes it possible to reason about very large recursive rooms without constructing their full grids.
-
-## 18. Algorithm references
-
-The implementation uses standard algorithms and data structures:
-
-- **Breadth-first search (BFS):** shortest paths in unweighted graphs; see Thomas H. Cormen et al., *Introduction to Algorithms*, graph-search chapters.
-- **Disjoint-set union / Union-Find:** dynamic merging of equivalence classes, with path compression and union by size/rank; see Cormen et al., *Introduction to Algorithms*, disjoint-set data structures.
-- **Dijkstra's algorithm:** single-source shortest paths with non-negative edge weights; see Edsger W. Dijkstra, “A note on two problems in connexion with graphs” (1959), and standard algorithms texts.
-- **Graph contraction / boundary abstraction:** the broader idea of replacing an interior region with a smaller graph that preserves relevant paths between boundary states. This implementation applies that idea recursively to room templates.
