@@ -8,13 +8,10 @@ Solutions in Rust. Each day is its own crate.
 
 ```bash
 # run the tests for everything
-cargo test
+cargo test --release
 
-# run one day
-cargo run --package day<x> --bin day<x>
-
-# for example
-cargo run --package day12 --bin day12
+# run all days
+cargo run --release
 ```
 
 ## Use of AI
