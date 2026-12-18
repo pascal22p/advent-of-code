@@ -1,5 +1,29 @@
 # Day 12, Part 1 — Recursive Room Composition with Boundary Summaries
 
+# Warning: the solution does not exploit a property of the input
+
+> **This implementation is general. It does not take advantage of a structural property of the input that would allow a shortcut.**
+
+<details>
+<summary>What is the property?</summary>
+
+The shortest left-to-right path starts and ends in the middle row of the room.
+
+For the puzzle input, the shortest path has its entry at `(3065533128900, 0)` and its exit at `(3065533128900, 6131066257800)`. The map is 19^10 cells wide, and `3065533128900 = (19^10 - 1) / 2`, so both ends are on the exact middle row.
+
+This appears to happen because only room `T` connects its left and right edges, and `T` appears only in the middle row of the templates. It was inferred from the example and the result. The puzzle statement says nothing about it.
+
+</details>
+
+## What the code does instead
+
+`compose_room` computes the full set of boundary-to-boundary distances at every level and makes no assumptions about the input beyond what the puzzle states.
+
+## Why this matters
+
+- **Performance:** a solution specialised to this input could do much less work.
+- **Correctness:** the property belongs to this input, not to the puzzle. A hard-coded shortcut could give a wrong answer on a different layout, so verify it first or keep the general solution as a fallback.
+
 ## 1. The problem this code solves
 
 Each room type has two representations:
